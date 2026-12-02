@@ -1,27 +1,66 @@
 # Indian Kitchen AI
 
-MSc Computer Science project by **Avneet Kaur**.
+A full-stack Indian cooking platform combining a curated recipe catalogue, deterministic ingredient calculations and a conversational AI assistant. Built with vanilla JavaScript, Python and Cloudflare Workers AI.
 
-A responsive Indian cooking application with 48 documented recipes, guided cooking, ingredient scaling, pantry matching, meal planning, shopping lists, favourites and an AI cooking assistant. The existing UI and selected food photographs are preserved.
+**Live application:** https://indian-kitchen-ai.avneetkaur3513.workers.dev
 
-## Cloud hosting
+## What makes it different
 
-The website uses Cloudflare Workers, static assets and Workers AI. It does not depend on the author's Mac, an Ollama process or a temporary tunnel. Exact recipe facts and bounded guidance use the existing Python grounding rules before model inference.
+- **Recipe-grounded answers:** exact quantities, recorded steps and bounded cooking guidance are resolved from structured recipe data before using a language model.
+- **A hybrid assistant:** deterministic rules handle source facts and proportional calculations; cloud inference handles open-ended cooking questions. Responses distinguish source information from culinary estimates.
+- **Context-aware conversations:** selected recipes, named dishes, recent messages, pantry ingredients and serving adjustments inform follow-up answers.
+- **Traceable recipe data:** measurements, yield confidence, source references and editorial notes are retained rather than replaced with invented precision.
+- **An integrated cooking journey:** recipe discovery, ingredient checklists, guided cooking, favourites, pantry matching, meal planning and shopping lists share the same catalogue.
+- **Mac-independent deployment:** the cloud version serves its frontend and AI endpoint without a local computer, Ollama process or temporary tunnel.
 
-The model is `@cf/meta/llama-3.1-8b-instruct-fp8-fast`. Cloudflare's Free plan has daily limits; AI may be unavailable when its allowance is exhausted. This project has no paid-provider fallback. Free hosting is not an uptime SLA.
+## Technology stack
+
+| Layer | Implementation |
+| --- | --- |
+| Frontend | HTML5, CSS3, vanilla JavaScript; responsive layouts and hash-based routing |
+| Cloud backend | Python Worker with same-origin JSON endpoints |
+| AI inference | Cloudflare Workers AI; `@cf/meta/llama-3.1-8b-instruct-fp8-fast` |
+| Grounding and calculations | Shared Python recipe rules, request validation and proportional quantity handling |
+| Data | Structured JSON catalogue of 48 recipes, provenance and photography manifests |
+| Browser persistence | Local storage for favourites, pantry, ingredient checks and meal plans |
+| Local runtime | Optional Python HTTP server with Ollama; separate from cloud inference |
+| Verification | Python unit tests, HTTP contract checks and browser journey testing |
+
+## Request architecture
+
+1. The browser sends the question, selected recipe, recent conversation and serving context to `/api/assistant`.
+2. The backend validates input and resolves explicit recipe references.
+3. Source facts and supported calculations are answered directly through the grounding rules.
+4. Open-ended questions are sent to Workers AI with the relevant recipe context and concise response instructions.
+5. The frontend displays the answer and preserves conversation context for follow-ups.
+
+The cloud backend includes same-origin checks, bounded request/history sizes, response security headers and per-isolate request throttling. Per-isolate throttling is best-effort, not a global abuse-prevention guarantee. Secrets and local model downloads are excluded from Git and public assets.
+
+## Application features
+
+- Three Explore pages with 16 recipes per page, search, regional/dietary filters and favourites.
+- Recipe details with ingredient checklists, source references and serving adjustments where a base yield is available.
+- Guided cooking, step tracking and cooking timers.
+- Conversational ingredient quantities, substitutions, flavour explanations and cooking troubleshooting.
+- Pantry-based recipe matching, a weekly meal planner and shopping-list generation.
+- Locally hosted fonts and recipe-specific image assets with a separate photography credits view.
+
+## Development and deployment
 
 ```sh
 python3 build_cloud.py
 uv sync
+uv run pywrangler dev
+```
+
+To deploy to an authorized Cloudflare account:
+
+```sh
 uv run pywrangler login
 uv run pywrangler deploy
 ```
 
-Keep the account on the Free plan. No API key belongs in frontend code or Git history. Credentials stay outside the repository. Personal plans and favourites are saved in each visitor's browser, not in a shared account database.
-
-## Local application
-
-`python3 run_app.py` runs the original local application. `setup_local_ai.py` installs its optional Ollama runtime and model. Local AI is independent of the cloud AI provider. Local runtime downloads, `.env`, build outputs and credentials are excluded from this repository.
+The deployment configuration rebuilds the public frontend assets before publishing. The original local application can be started with `python3 run_app.py`; its optional local AI setup uses `setup_local_ai.py`.
 
 ## Verification
 
@@ -30,10 +69,14 @@ python3 -m unittest discover -s tests
 uv run pywrangler deploy --dry-run
 ```
 
-Cloud model quality and deployed visitor journeys must be verified against the actual deployment before it is reported as working. Build success alone does not verify AI inference.
+The existing regression suite contains 31 tests. Build and unit-test success do not establish model accuracy or an uptime guarantee; deployed assistant responses and visitor journeys require separate verification.
 
-## Recipe and photography provenance
+## Operational boundaries
 
-Recipe sources, measurements, yields and editorial notes are in `data/recipes.json`. Photography attribution and provenance are in `data/photo_manifest.json`, `data/hero_photo.json` and the website's Sources & photography dialog.
+The deployment uses Cloudflare's Free plan with a daily AI allowance and no paid-provider fallback. Inference may be unavailable when the allowance is exhausted. Personal collections are stored in the visitor's browser; the profile interface is not server-side user authentication. Source yields and cooking times retain their documented limitations.
 
-The catalogue contains 43 generated food illustrations, two attributed licensed photographs, two user-selected source photographs and one user-supplied photograph. The independent thali hero is a user-selected source photograph. Reuse permissions for selected/supplied photographs have not been verified; attribution must remain intact. This repository does not grant blanket rights to third-party content. Source measurements are not a claim of kitchen testing.
+## Data and image provenance
+
+Recipe sources, measurements and yield notes are documented in `data/recipes.json`. Image provenance is retained in `data/photo_manifest.json`, `data/hero_photo.json` and the application's Sources & photography dialog.
+
+The recipe catalogue contains 43 generated food illustrations, two attributed licensed photographs, two user-selected source photographs and one user-supplied photograph. The independent thali hero is a user-selected source photograph. Reuse permissions for selected/supplied photographs have not been verified. This repository does not grant blanket rights to third-party content; attribution must remain intact.
