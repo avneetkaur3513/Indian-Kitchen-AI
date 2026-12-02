@@ -1,0 +1,15 @@
+{
+  "id": "home-hero",
+  "name": "Indian thali with rice, naan, curries, chutneys and salads",
+  "src": "assets/photos/home-thali-v1.webp",
+  "kind": "selected-internet-photograph",
+  "width": 1302,
+  "height": 872,
+  "source_page": "https://www.gother.com/th-th/experiences/thailand/bangkok/indus-bangkok-indian-restaurant",
+  "source_url": "https://d3p9pa0orw8xnp.cloudfront.net/images/tickets/id/6429/41c23285-cc41-43f2-8a62-b1164c01d8cf.jpg",
+  "source_name": "Indus Bangkok Indian Restaurant, via Gother",
+  "license": "An open reuse license was not provided by the source; no open-license claim.",
+  "transforms": "EXIF orientation normalization and WebP encoding at original dimensions. Responsive CSS display crops only; no generative edits or upscaling.",
+  "visual_review": "Exact option1 selected by the user. Real-looking Indian thali with identifiable rice, naan, yellow/orange/green curries, chutneys, salad and fried snacks; selected as a general hero, not as the photo for a single recipe.",
+  "sha256": "2fee1df05b9e647f7f50057c142bdb1b30c45c58837dbe3e73e154ef6cf0db85"
+}
